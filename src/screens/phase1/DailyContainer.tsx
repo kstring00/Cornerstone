@@ -1,15 +1,24 @@
 import { useState } from 'react';
 import { Button } from '../../components/ui/Button';
+import { StrengthSlider } from '../../components/ui/StrengthSlider';
 import {
   useContainerHistory,
   useDailyContainer,
 } from '../../hooks/useDailyContainer';
+import { useDailySelfCheck } from '../../hooks/useDailySelfCheck';
 import { formatDisplayDate, getMonthDays, todayKey } from '../../utils/date';
 
 export function DailyContainerScreen() {
   const { container, loading, toggleAnchor, updateAnchorLabel, addAnchor, removeAnchor, setKeptContainer } =
     useDailyContainer();
   const { history, keptCount, totalDecided } = useContainerHistory();
+  const {
+    check,
+    loading: selfCheckLoading,
+    toggleSelfCare,
+    setMood,
+    setMoodNote,
+  } = useDailySelfCheck();
   const [editingId, setEditingId] = useState<string | null>(null);
 
   const now = new Date();
@@ -158,6 +167,62 @@ export function DailyContainerScreen() {
           Filled = kept · Empty = open or unmarked · No streaks, just trend
         </p>
       </section>
+
+      {!selfCheckLoading && check && (
+        <section
+          id="self-check"
+          className="bg-white rounded-3xl p-6 border border-stone-100 space-y-4"
+        >
+          <h2 className="text-stone-700 font-medium">Daily self-check</h2>
+          <p className="text-stone-400 text-xs">
+            Filling, not auditing — two taps each.
+          </p>
+          <ul className="space-y-1">
+            {check.selfCare.map((item) => (
+              <li key={item.id}>
+                <button
+                  type="button"
+                  onClick={() => toggleSelfCare(item.id)}
+                  className="flex items-center gap-3 w-full text-left py-2 min-h-[44px]"
+                >
+                  <span
+                    className={`w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 ${
+                      item.done
+                        ? 'bg-warm-400 border-warm-400 text-white'
+                        : 'border-stone-300'
+                    }`}
+                  >
+                    {item.done && '✓'}
+                  </span>
+                  <span
+                    className={
+                      item.done
+                        ? 'text-stone-400 line-through'
+                        : 'text-stone-700'
+                    }
+                  >
+                    {item.label}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <StrengthSlider
+            value={check.mood}
+            onChange={setMood}
+            label="Mood"
+            lowLabel="Low"
+            highLabel="Good"
+          />
+          <input
+            type="text"
+            value={check.moodNote ?? ''}
+            onChange={(e) => setMoodNote(e.target.value)}
+            placeholder="One line, optional…"
+            className="w-full px-4 py-3 rounded-2xl border border-stone-200 bg-stone-50 text-stone-800 placeholder:text-stone-400 min-h-[48px]"
+          />
+        </section>
+      )}
     </div>
   );
 }
