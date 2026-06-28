@@ -1,0 +1,80 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-stone-50: #faf7f2;
+  --color-stone-100: #f3ede4;
+  --color-stone-200: #e8dfd2;
+  --color-stone-300: #d4c4ae;
+  --color-stone-400: #b8a088;
+  --color-stone-500: #8b7355;
+  --color-stone-600: #6d5a44;
+  --color-stone-700: #524433;
+  --color-stone-800: #3a3025;
+  --color-stone-900: #241e17;
+
+  --color-grace-50: #f5f7f4;
+  --color-grace-100: #e8efe9;
+  --color-grace-200: #d0ddd3;
+  --color-grace-300: #a8c4ae;
+  --color-grace-400: #7a9f84;
+  --color-grace-500: #5a8265;
+
+  --color-warm-50: #fdf8f4;
+  --color-warm-100: #f9ede3;
+  --color-warm-200: #f0d9c4;
+  --color-warm-300: #e4bfa0;
+  --color-warm-400: #d4a07a;
+  --color-warm-500: #c4845a;
+
+  --font-serif: 'Georgia', 'Times New Roman', serif;
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background-color: var(--color-stone-50);
+  color: var(--color-stone-800);
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  min-height: 100dvh;
+}
+
+@keyframes gentle-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes gentle-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.02);
+  }
+}
+
+.animate-gentle-in {
+  animation: gentle-fade-in 0.5s ease-out forwards;
+}
+
+.animate-gentle-pulse {
+  animation: gentle-pulse 2s ease-in-out infinite;
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
