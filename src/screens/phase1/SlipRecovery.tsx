@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../../components/ui/Button';
+import { HelplineLink } from '../../components/layout/HelplineLink';
 import { db } from '../../data/db';
 
 export function SlipRecovery() {
@@ -75,6 +76,10 @@ export function SlipRecovery() {
         >
           Return home
         </Button>
+
+        <p className="text-center text-stone-400 text-xs pt-4">
+          Need support? <HelplineLink />
+        </p>
       </div>
     </div>
   );

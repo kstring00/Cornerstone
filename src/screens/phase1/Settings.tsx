@@ -9,7 +9,7 @@ import {
   importAllData,
 } from '../../data/exportImport';
 import { getSettings, updateSettings } from '../../data/db';
-import type { DelayDurationMin, ExportBundle } from '../../data/types';
+import type { DelayDurationMin, ExportBundle, ExportBundleV1, ExportBundleV2 } from '../../data/types';
 import { requestRecheckNotifications } from '../../hooks/useRecheckIn';
 import { useScriptureVerses } from '../../hooks/useTodayVerse';
 
@@ -51,7 +51,10 @@ export function Settings() {
 
     try {
       const text = await file.text();
-      const bundle = JSON.parse(text) as ExportBundle;
+      const bundle = JSON.parse(text) as
+        | ExportBundle
+        | ExportBundleV2
+        | ExportBundleV1;
       await importAllData(bundle);
       setImportSuccess(true);
       window.location.reload();
@@ -168,6 +171,46 @@ export function Settings() {
         )}
       </section>
 
+      <section className="bg-white rounded-3xl p-6 border border-stone-100 space-y-3">
+        <h2 className="text-stone-700 font-medium">Fortify</h2>
+        <p className="text-stone-500 text-sm">
+          Terrain, friction walls, and the fork between two futures.
+        </p>
+        <div className="flex flex-col gap-2">
+          <Link to="/terrain">
+            <Button variant="secondary" className="w-full">
+              Terrain Map
+            </Button>
+          </Link>
+          <Link to="/friction">
+            <Button variant="secondary" className="w-full">
+              Friction Layer
+            </Button>
+          </Link>
+          <Link to="/fork">
+            <Button variant="secondary" className="w-full">
+              The Fork
+            </Button>
+          </Link>
+        </div>
+      </section>
+
+      <section className="bg-white rounded-3xl p-6 border border-stone-100 space-y-3">
+        <h2 className="text-stone-700 font-medium">About</h2>
+        <div className="flex flex-col gap-2">
+          <Link to="/about">
+            <Button variant="secondary" className="w-full">
+              About Cornerstone
+            </Button>
+          </Link>
+          <Link to="/onboarding">
+            <Button variant="secondary" size="sm" className="w-full">
+              Replay onboarding
+            </Button>
+          </Link>
+        </div>
+      </section>
+
       <section className="bg-white rounded-3xl p-6 border border-stone-100 space-y-4">
         <h2 className="text-stone-700 font-medium">Backup & restore</h2>
         <p className="text-stone-500 text-sm">
@@ -221,7 +264,7 @@ export function Settings() {
       </section>
 
       <section className="text-stone-400 text-xs space-y-1 pb-8">
-        <p>Cornerstone · Phase 2</p>
+        <p>Cornerstone · v1.0</p>
         <p>No cloud. No accounts. No analytics.</p>
       </section>
     </div>

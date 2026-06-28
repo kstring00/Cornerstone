@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Button } from '../../components/ui/Button';
 import { EpisodeDescentChart } from '../../components/ui/EpisodeDescentChart';
 import { StrengthSlider } from '../../components/ui/StrengthSlider';
+import { ForkScreen } from '../phase3/ForkScreen';
 import { db, getDelayWeaponText, getProtectList, getSettings } from '../../data/db';
 import type { LedgerItem, UrgeEvent } from '../../data/types';
 import {
@@ -26,6 +27,7 @@ export function DelayProtocol() {
   const [recheckStrength, setRecheckStrength] = useState(5);
   const [finalStrength, setFinalStrength] = useState(5);
   const [totalDelayMin, setTotalDelayMin] = useState(0);
+  const [showFork, setShowFork] = useState(false);
 
   useEffect(() => {
     async function load() {
@@ -244,6 +246,21 @@ export function DelayProtocol() {
             checkpoints={urge.checkpoints ?? [{ t: 0, strength: urge.strength }]}
             initialStrength={urge.strength}
           />
+        </div>
+
+        <div className="w-full">
+          <button
+            type="button"
+            onClick={() => setShowFork(!showFork)}
+            className="text-stone-500 text-sm w-full py-2 min-h-[44px]"
+          >
+            {showFork ? 'Hide two roads' : 'See the two roads →'}
+          </button>
+          {showFork && (
+            <div className="mt-2 max-h-64 overflow-y-auto">
+              <ForkScreen compact />
+            </div>
+          )}
         </div>
 
         {(phase === 'complete' || countdownMs <= 0) && (

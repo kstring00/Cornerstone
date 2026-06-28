@@ -63,7 +63,7 @@ export interface TerrainNode {
   id: string;
   name: string;
   easeOfAccess: number;
-  urgeFrequency: number;
+  urgeFrequency?: number;
 }
 
 export type WeaponType = 'scripture' | 'action' | 'call' | 'place';
@@ -106,7 +106,35 @@ export interface LedgerItem {
   text: string;
 }
 
-export type VisionHorizon = '1y' | '3y' | '5y';
+export type FrictionBarrierType =
+  | 'blocking_software'
+  | 'bank_block'
+  | 'self_exclusion'
+  | 'payment_removed'
+  | 'phone_hygiene'
+  | 'custom';
+
+export type FrictionBarrierStatus = 'not_started' | 'in_place' | 'needs_renewal';
+
+export interface FrictionBarrier {
+  id: string;
+  type: FrictionBarrierType;
+  label: string;
+  status: FrictionBarrierStatus;
+  setUpDate?: number;
+  renewalDate?: number;
+  notes?: string;
+  sharedWithPartner: boolean;
+  whyItHelps?: string;
+}
+
+export interface AccountabilityPartner {
+  id: string;
+  name: string;
+  relationship?: string;
+}
+
+export type VisionHorizon = 'today' | 'week' | '1y' | '3y' | '5y';
 export type VisionRoad = 'god' | 'shadow';
 
 export interface VisionEntry {
@@ -114,6 +142,7 @@ export interface VisionEntry {
   horizon: VisionHorizon;
   road: VisionRoad;
   text: string;
+  createdAt: number;
 }
 
 export interface QuickSelectChip {
@@ -129,6 +158,7 @@ export interface AppSettings {
   pinHash?: string;
   pinEnabled: boolean;
   delayDurationMin?: DelayDurationMin;
+  onboardingComplete?: boolean;
 }
 
 export interface ExportBundleV1 {
@@ -146,7 +176,28 @@ export interface ExportBundleV1 {
   settings: AppSettings | null;
 }
 
-export interface ExportBundle extends Omit<ExportBundleV1, 'version'> {
+export interface ExportBundleV2 extends Omit<ExportBundleV1, 'version'> {
   version: 2;
   dailySelfChecks: DailySelfCheck[];
 }
+
+export interface ExportBundle extends Omit<ExportBundleV2, 'version'> {
+  version: 3;
+  frictionBarriers: FrictionBarrier[];
+  accountabilityPartners: AccountabilityPartner[];
+}
+
+export const FRICTION_TYPE_LABELS: Record<FrictionBarrierType, string> = {
+  blocking_software: 'Blocking software',
+  bank_block: 'Bank block',
+  self_exclusion: 'Self-exclusion',
+  payment_removed: 'Payment removed',
+  phone_hygiene: 'Phone hygiene',
+  custom: 'Custom',
+};
+
+export const FRICTION_STATUS_LABELS: Record<FrictionBarrierStatus, string> = {
+  not_started: 'Not started',
+  in_place: 'In place',
+  needs_renewal: 'Needs renewal',
+};

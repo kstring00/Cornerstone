@@ -6,10 +6,26 @@ import { StrengthSlider } from '../../components/ui/StrengthSlider';
 import { db } from '../../data/db';
 import type { UrgeEvent } from '../../data/types';
 import { useQuickSelectChips } from '../../hooks/useQuickSelectChips';
+import { useTerrainList } from '../../hooks/useTerrain';
 
-type Step = 'feeling' | 'escaping' | 'lie' | 'obedience' | 'strength' | 'outcome';
+type Step =
+  | 'feeling'
+  | 'escaping'
+  | 'lie'
+  | 'obedience'
+  | 'strength'
+  | 'environment'
+  | 'outcome';
 
-const STEPS: Step[] = ['feeling', 'escaping', 'lie', 'obedience', 'strength', 'outcome'];
+const STEPS: Step[] = [
+  'feeling',
+  'escaping',
+  'lie',
+  'obedience',
+  'strength',
+  'environment',
+  'outcome',
+];
 
 const STEP_LABELS: Record<Exclude<Step, 'outcome'>, string> = {
   feeling: 'What am I feeling?',
@@ -17,6 +33,7 @@ const STEP_LABELS: Record<Exclude<Step, 'outcome'>, string> = {
   lie: 'What lie am I believing?',
   obedience: 'What would obedience look like in the next 10 minutes?',
   strength: 'How strong is this urge?',
+  environment: 'Where are you right now?',
 };
 
 export function ImpulseCapture() {
@@ -25,6 +42,7 @@ export function ImpulseCapture() {
   const escapingChips = useQuickSelectChips('escaping');
   const lieChips = useQuickSelectChips('lie');
   const obedienceChips = useQuickSelectChips('obedience');
+  const terrainNodes = useTerrainList();
 
   const [stepIndex, setStepIndex] = useState(0);
   const [feeling, setFeeling] = useState('');
@@ -32,9 +50,20 @@ export function ImpulseCapture() {
   const [lie, setLie] = useState('');
   const [obedience, setObedience] = useState('');
   const [strength, setStrength] = useState(5);
+  const [environmentId, setEnvironmentId] = useState<string | undefined>();
   const [saving, setSaving] = useState(false);
 
   const step = STEPS[stepIndex];
+
+  const baseEvent = (): Omit<UrgeEvent, 'id' | 'outcome'> => ({
+    timestamp: Date.now(),
+    feeling: feeling.trim(),
+    escaping: escaping.trim(),
+    lie: lie.trim(),
+    obedienceNext10: obedience.trim(),
+    strength,
+    environmentId,
+  });
 
   const canAdvance = () => {
     switch (step) {
@@ -54,13 +83,8 @@ export function ImpulseCapture() {
   const saveUrgeEvent = async (outcome: UrgeEvent['outcome']) => {
     setSaving(true);
     const event: UrgeEvent = {
+      ...baseEvent(),
       id: crypto.randomUUID(),
-      timestamp: Date.now(),
-      feeling: feeling.trim(),
-      escaping: escaping.trim(),
-      lie: lie.trim(),
-      obedienceNext10: obedience.trim(),
-      strength,
       outcome,
     };
     await db.urgeEvents.add(event);
@@ -73,20 +97,18 @@ export function ImpulseCapture() {
     navigate('/slip', { state: { urgeEventId: event.id } });
   };
 
-  const handleNext = async () => {
-    if (step === 'strength') {
-      setStepIndex(stepIndex + 1);
-      return;
-    }
-    if (stepIndex < STEPS.length - 1) {
-      setStepIndex(stepIndex + 1);
-    }
+  const handleNext = () => {
+    if (stepIndex < STEPS.length - 1) setStepIndex(stepIndex + 1);
   };
 
   const handleBack = () => {
     if (stepIndex > 0) setStepIndex(stepIndex - 1);
     else navigate('/');
   };
+
+  const envChips = terrainNodes.map((t) => ({ id: t.id, text: t.name }));
+  const selectedEnvName =
+    terrainNodes.find((t) => t.id === environmentId)?.name ?? '';
 
   return (
     <div className="max-w-lg mx-auto px-5 pt-6 space-y-6 animate-gentle-in pb-8 min-h-dvh bg-stone-50">
@@ -134,6 +156,44 @@ export function ImpulseCapture() {
       {step === 'strength' && (
         <StrengthSlider value={strength} onChange={setStrength} />
       )}
+      {step === 'environment' && (
+        <div className="space-y-4">
+          {envChips.length > 0 ? (
+            <div className="flex flex-wrap gap-2">
+              {envChips.map((chip) => (
+                <button
+                  key={chip.id}
+                  type="button"
+                  onClick={() => setEnvironmentId(chip.id)}
+                  className={`px-4 py-2.5 rounded-full text-sm min-h-[44px] ${
+                    environmentId === chip.id
+                      ? 'bg-stone-600 text-stone-50'
+                      : 'bg-stone-100 text-stone-700'
+                  }`}
+                >
+                  {chip.text}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <p className="text-stone-400 text-sm">
+              Add environments in Terrain Map (Settings).
+            </p>
+          )}
+          <button
+            type="button"
+            onClick={() => setEnvironmentId(undefined)}
+            className={`text-sm min-h-[44px] ${
+              !environmentId ? 'text-stone-700' : 'text-stone-400'
+            }`}
+          >
+            Not sure / skip
+          </button>
+          {selectedEnvName && (
+            <p className="text-stone-500 text-sm">Selected: {selectedEnvName}</p>
+          )}
+        </div>
+      )}
 
       {step === 'outcome' && (
         <div className="space-y-6 pt-4">
@@ -153,13 +213,8 @@ export function ImpulseCapture() {
                 onClick={async () => {
                   setSaving(true);
                   const event: UrgeEvent = {
+                    ...baseEvent(),
                     id: crypto.randomUUID(),
-                    timestamp: Date.now(),
-                    feeling: feeling.trim(),
-                    escaping: escaping.trim(),
-                    lie: lie.trim(),
-                    obedienceNext10: obedience.trim(),
-                    strength,
                     outcome: 'open',
                     checkpoints: [{ t: 0, strength }],
                   };
@@ -209,7 +264,7 @@ export function ImpulseCapture() {
           disabled={!canAdvance()}
           onClick={handleNext}
         >
-          {step === 'strength' ? 'Continue' : 'Next'}
+          {step === 'strength' || step === 'environment' ? 'Continue' : 'Next'}
         </Button>
       )}
     </div>

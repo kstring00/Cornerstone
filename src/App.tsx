@@ -2,16 +2,8 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppLayout } from './components/layout/AppLayout';
 import { PinLockScreen } from './components/PinLockScreen';
 import { usePin } from './context/PinContext';
-import {
-  ArsenalStub,
-  ForkSimulatorStub,
-  FrictionLayerStub,
-  LoopDissectionStub,
-  ParetoEngineStub,
-  RecheckInStub,
-  SelfAuthoringStub,
-  TerrainMapStub,
-} from './screens/future/PhaseStubs';
+import { getSettings } from './data/db';
+import { useEffect, useState } from 'react';
 import { DailyContainerScreen } from './screens/phase1/DailyContainer';
 import { FoundationStone } from './screens/phase1/FoundationStone';
 import { ImpulseCapture } from './screens/phase1/ImpulseCapture';
@@ -21,11 +13,24 @@ import { VictoryForm, VictoryLog } from './screens/phase1/VictoryLog';
 import { CostLedgerScreen } from './screens/phase2/CostLedger';
 import { DelayProtocol } from './screens/phase2/DelayProtocol';
 import { WeaponsScreen } from './screens/phase2/WeaponsScreen';
+import { ForkScreen } from './screens/phase3/ForkScreen';
+import { FrictionLayerScreen } from './screens/phase3/FrictionLayer';
+import { PartnerViewExit, PartnerViewScreen } from './screens/phase3/PartnerView';
+import { TerrainMapScreen } from './screens/phase3/TerrainMap';
+import { AboutScreen } from './screens/v1/About';
+import { Onboarding } from './screens/v1/Onboarding';
 
 function AppRoutes() {
   const { isLocked, pinEnabled, isReady } = usePin();
+  const [onboardingDone, setOnboardingDone] = useState<boolean | null>(null);
 
-  if (!isReady) {
+  useEffect(() => {
+    if (isReady) {
+      getSettings().then((s) => setOnboardingDone(s.onboardingComplete ?? false));
+    }
+  }, [isReady]);
+
+  if (!isReady || onboardingDone === null) {
     return (
       <div className="min-h-dvh flex items-center justify-center bg-stone-50">
         <p className="text-stone-400">Loading…</p>
@@ -37,6 +42,15 @@ function AppRoutes() {
     return <PinLockScreen />;
   }
 
+  if (!onboardingDone) {
+    return (
+      <Routes>
+        <Route path="/onboarding" element={<Onboarding />} />
+        <Route path="*" element={<Navigate to="/onboarding" replace />} />
+      </Routes>
+    );
+  }
+
   return (
     <Routes>
       <Route element={<AppLayout />}>
@@ -46,23 +60,26 @@ function AppRoutes() {
         <Route path="settings" element={<Settings />} />
         <Route path="ledger" element={<CostLedgerScreen />} />
         <Route path="weapons" element={<WeaponsScreen />} />
+        <Route path="terrain" element={<TerrainMapScreen />} />
+        <Route path="friction" element={<FrictionLayerScreen />} />
+        <Route path="fork" element={<ForkScreen />} />
+        <Route path="about" element={<AboutScreen />} />
       </Route>
 
-      {/* Phase 1 + 2 — full-screen flows (no tab bar) */}
       <Route path="impulse" element={<ImpulseCapture />} />
       <Route path="slip" element={<SlipRecovery />} />
       <Route path="hold/:urgeId" element={<DelayProtocol />} />
       <Route path="victories/new" element={<VictoryForm />} />
-
-      {/* Phase 3–6 stubs (Recheck-In + Delay are implemented; stubs remain for reference) */}
-      <Route path="future/recheck-in" element={<RecheckInStub />} />
-      <Route path="future/terrain" element={<TerrainMapStub />} />
-      <Route path="future/friction" element={<FrictionLayerStub />} />
-      <Route path="future/fork" element={<ForkSimulatorStub />} />
-      <Route path="future/arsenal" element={<ArsenalStub />} />
-      <Route path="future/pareto" element={<ParetoEngineStub />} />
-      <Route path="future/loop" element={<LoopDissectionStub />} />
-      <Route path="future/vision" element={<SelfAuthoringStub />} />
+      <Route
+        path="partner-view"
+        element={
+          <>
+            <PartnerViewScreen />
+            <PartnerViewExit />
+          </>
+        }
+      />
+      <Route path="onboarding" element={<Onboarding />} />
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

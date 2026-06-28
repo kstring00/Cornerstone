@@ -1,4 +1,10 @@
-import type { LedgerItem, QuickSelectChip, ScriptureVerse } from './types';
+import type {
+  FrictionBarrier,
+  LedgerItem,
+  QuickSelectChip,
+  ScriptureVerse,
+  TerrainNode,
+} from './types';
 
 export const SEED_VERSES: Omit<ScriptureVerse, 'id'>[] = [
   {
@@ -89,4 +95,49 @@ export const SEED_LEDGER: Omit<LedgerItem, 'id'>[] = [
   { domain: 'wife', text: "My wife's peace and our trust" },
   { domain: 'money', text: 'Financial stability we are building together' },
   { domain: 'attention', text: 'Focus on what actually matters today' },
+];
+
+export const SEED_TERRAIN: Omit<TerrainNode, 'id'>[] = [
+  { name: 'Home alone', easeOfAccess: 4 },
+  { name: 'Phone in bed', easeOfAccess: 5 },
+  { name: 'Post-work window', easeOfAccess: 3 },
+  { name: 'Payday', easeOfAccess: 4 },
+];
+
+export const SEED_FRICTION: Omit<FrictionBarrier, 'id'>[] = [
+  {
+    type: 'blocking_software',
+    label: 'Gambling-blocking software (Gamban, BetBlocker, etc.)',
+    status: 'not_started',
+    sharedWithPartner: false,
+    whyItHelps: 'Blocks access at the device level — friction before the urge can act.',
+  },
+  {
+    type: 'bank_block',
+    label: 'Bank blocks on gambling merchants',
+    status: 'not_started',
+    sharedWithPartner: false,
+    whyItHelps: 'Stops deposits even when willpower is low.',
+  },
+  {
+    type: 'self_exclusion',
+    label: 'Operator or state self-exclusion',
+    status: 'not_started',
+    sharedWithPartner: false,
+    whyItHelps: 'Legal barrier — your future self asked for help.',
+  },
+  {
+    type: 'payment_removed',
+    label: 'Stored payment methods removed',
+    status: 'not_started',
+    sharedWithPartner: false,
+    whyItHelps: 'Adds steps between impulse and action.',
+  },
+  {
+    type: 'phone_hygiene',
+    label: 'Apps deleted, accounts logged out',
+    status: 'not_started',
+    sharedWithPartner: false,
+    whyItHelps: 'Reduces ease of access in high-risk moments.',
+  },
 ];
