@@ -1,15 +1,31 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '../../components/ui/Button';
+import { EpisodeDescentChart } from '../../components/ui/EpisodeDescentChart';
 import { StrengthChart } from '../../components/ui/StrengthChart';
 import { useVictories } from '../../hooks/useVictories';
+import type { UrgeEvent } from '../../data/types';
+
+type ChartView = 'over-time' | 'episode';
 
 export function VictoryLog() {
   const { victories, urgeEvents, victoryCount } = useVictories();
+  const [chartView, setChartView] = useState<ChartView>('over-time');
+  const [selectedEpisodeId, setSelectedEpisodeId] = useState<string | null>(
+    null,
+  );
 
   const chartData = urgeEvents
     .filter((e) => e.outcome !== 'open')
     .map((e) => ({ timestamp: e.timestamp, strength: e.strength }));
+
+  const episodesWithCheckpoints = urgeEvents.filter(
+    (e) => (e.checkpoints?.length ?? 0) >= 1,
+  );
+
+  const selectedEpisode: UrgeEvent | undefined = selectedEpisodeId
+    ? urgeEvents.find((e) => e.id === selectedEpisodeId)
+    : episodesWithCheckpoints[episodesWithCheckpoints.length - 1];
 
   return (
     <div className="space-y-8 animate-gentle-in pb-4">
@@ -30,12 +46,72 @@ export function VictoryLog() {
       </header>
 
       <section className="bg-white rounded-3xl p-6 border border-stone-100 space-y-4">
-        <h2 className="text-stone-700 font-medium text-sm">
-          Urge strength over time
-        </h2>
-        <div className="flex justify-center">
-          <StrengthChart data={chartData} />
+        <div className="flex gap-2">
+          <ChartTab
+            active={chartView === 'over-time'}
+            onClick={() => setChartView('over-time')}
+            label="Over time"
+          />
+          <ChartTab
+            active={chartView === 'episode'}
+            onClick={() => setChartView('episode')}
+            label="Within episode"
+          />
         </div>
+
+        {chartView === 'over-time' ? (
+          <>
+            <h2 className="text-stone-700 font-medium text-sm">
+              Urge strength over time
+            </h2>
+            <div className="flex justify-center">
+              <StrengthChart data={chartData} />
+            </div>
+          </>
+        ) : (
+          <>
+            <h2 className="text-stone-700 font-medium text-sm">
+              Urge descent within one episode
+            </h2>
+            {episodesWithCheckpoints.length === 0 ? (
+              <p className="text-stone-400 text-sm text-center py-6">
+                Use Hold the line to capture checkpoints during an urge.
+              </p>
+            ) : (
+              <>
+                <select
+                  value={selectedEpisode?.id ?? ''}
+                  onChange={(e) => setSelectedEpisodeId(e.target.value)}
+                  className="w-full px-4 py-3 rounded-xl border border-stone-200 bg-stone-50 text-sm min-h-[44px]"
+                >
+                  {episodesWithCheckpoints.map((e) => (
+                    <option key={e.id} value={e.id}>
+                      {new Date(e.timestamp).toLocaleDateString(undefined, {
+                        month: 'short',
+                        day: 'numeric',
+                        hour: 'numeric',
+                        minute: '2-digit',
+                      })}{' '}
+                      — started at {e.strength}/10
+                    </option>
+                  ))}
+                </select>
+                {selectedEpisode && (
+                  <div className="flex justify-center pt-2">
+                    <EpisodeDescentChart
+                      checkpoints={
+                        selectedEpisode.checkpoints ?? [
+                          { t: 0, strength: selectedEpisode.strength },
+                        ]
+                      }
+                      initialStrength={selectedEpisode.strength}
+                    />
+                  </div>
+                )}
+              </>
+            )}
+          </>
+        )}
       </section>
 
       <section className="space-y-4">
@@ -83,6 +159,30 @@ export function VictoryLog() {
         )}
       </section>
     </div>
+  );
+}
+
+function ChartTab({
+  active,
+  onClick,
+  label,
+}: {
+  active: boolean;
+  onClick: () => void;
+  label: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`flex-1 py-2.5 rounded-xl text-sm font-medium min-h-[44px] transition-colors ${
+        active
+          ? 'bg-stone-600 text-stone-50'
+          : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
+      }`}
+    >
+      {label}
+    </button>
   );
 }
 

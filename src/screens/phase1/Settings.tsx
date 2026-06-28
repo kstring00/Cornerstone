@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Button } from '../../components/ui/Button';
 import { PinSetup } from '../../components/PinLockScreen';
 import { usePin } from '../../context/PinContext';
@@ -7,7 +8,9 @@ import {
   exportAllData,
   importAllData,
 } from '../../data/exportImport';
-import type { ExportBundle } from '../../data/types';
+import { getSettings, updateSettings } from '../../data/db';
+import type { DelayDurationMin, ExportBundle } from '../../data/types';
+import { requestRecheckNotifications } from '../../hooks/useRecheckIn';
 import { useScriptureVerses } from '../../hooks/useTodayVerse';
 
 export function Settings() {
@@ -17,7 +20,23 @@ export function Settings() {
   const [pinToDisable, setPinToDisable] = useState('');
   const [importError, setImportError] = useState('');
   const [importSuccess, setImportSuccess] = useState(false);
+  const [delayDuration, setDelayDuration] = useState<DelayDurationMin>(10);
+  const [notificationsEnabled, setNotificationsEnabled] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    getSettings().then((s) => {
+      setDelayDuration(s.delayDurationMin ?? 10);
+    });
+    if (typeof Notification !== 'undefined') {
+      setNotificationsEnabled(Notification.permission === 'granted');
+    }
+  }, []);
+
+  const handleDelayChange = async (min: DelayDurationMin) => {
+    setDelayDuration(min);
+    await updateSettings({ delayDurationMin: min });
+  };
 
   const handleExport = async () => {
     const data = await exportAllData();
@@ -96,6 +115,60 @@ export function Settings() {
       </section>
 
       <section className="bg-white rounded-3xl p-6 border border-stone-100 space-y-4">
+        <h2 className="text-stone-700 font-medium">Hold the line</h2>
+        <p className="text-stone-500 text-sm">
+          Default countdown duration for the Delay Protocol.
+        </p>
+        <div className="flex gap-2">
+          {([5, 10, 15] as DelayDurationMin[]).map((min) => (
+            <button
+              key={min}
+              type="button"
+              onClick={() => handleDelayChange(min)}
+              className={`flex-1 py-3 rounded-xl text-sm font-medium min-h-[44px] ${
+                delayDuration === min
+                  ? 'bg-stone-600 text-stone-50'
+                  : 'bg-stone-100 text-stone-600'
+              }`}
+            >
+              {min} min
+            </button>
+          ))}
+        </div>
+        <div className="flex flex-col gap-2 pt-2">
+          <Link to="/ledger">
+            <Button variant="secondary" className="w-full">
+              Cost Ledger
+            </Button>
+          </Link>
+          <Link to="/weapons">
+            <Button variant="secondary" className="w-full">
+              Pin weapons
+            </Button>
+          </Link>
+        </div>
+        {typeof Notification !== 'undefined' && (
+          <div className="pt-2">
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={async () => {
+                const ok = await requestRecheckNotifications();
+                setNotificationsEnabled(ok);
+              }}
+            >
+              {notificationsEnabled
+                ? 'Recheck notifications enabled'
+                : 'Enable recheck notifications (optional)'}
+            </Button>
+            <p className="text-stone-400 text-xs mt-2">
+              Works in-app without this. Notifications are a gentle backup if supported.
+            </p>
+          </div>
+        )}
+      </section>
+
+      <section className="bg-white rounded-3xl p-6 border border-stone-100 space-y-4">
         <h2 className="text-stone-700 font-medium">Backup & restore</h2>
         <p className="text-stone-500 text-sm">
           Export all data as JSON. Import replaces current data.
@@ -148,7 +221,7 @@ export function Settings() {
       </section>
 
       <section className="text-stone-400 text-xs space-y-1 pb-8">
-        <p>Cornerstone · Phase 1</p>
+        <p>Cornerstone · Phase 2</p>
         <p>No cloud. No accounts. No analytics.</p>
       </section>
     </div>

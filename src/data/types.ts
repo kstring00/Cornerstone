@@ -1,5 +1,10 @@
 export type Outcome = 'resisted' | 'slipped' | 'open';
 
+export interface UrgeCheckpoint {
+  t: number;
+  strength: number;
+}
+
 export interface UrgeEvent {
   id: string;
   timestamp: number;
@@ -11,6 +16,8 @@ export interface UrgeEvent {
   strength: number;
   urgeDurationMin?: number;
   outcome: Outcome;
+  checkpoints?: UrgeCheckpoint[];
+  delayUsedMin?: number;
 }
 
 export interface VictoryRecord {
@@ -38,6 +45,20 @@ export interface DailyContainer {
   note?: string;
 }
 
+export interface SelfCareItem {
+  id: string;
+  label: string;
+  done: boolean;
+}
+
+export interface DailySelfCheck {
+  id: string;
+  date: string;
+  selfCare: SelfCareItem[];
+  mood: number;
+  moodNote?: string;
+}
+
 export interface TerrainNode {
   id: string;
   name: string;
@@ -51,6 +72,7 @@ export interface Weapon {
   id: string;
   text: string;
   type: WeaponType;
+  pinned: boolean;
   winCount: number;
 }
 
@@ -68,6 +90,15 @@ export type LedgerDomain =
   | 'wife'
   | 'money'
   | 'attention';
+
+export const LEDGER_DOMAIN_LABELS: Record<LedgerDomain, string> = {
+  calling: 'Calling',
+  worship: 'Worship',
+  parents: 'Parents',
+  wife: 'Wife',
+  money: 'Money',
+  attention: 'Attention',
+};
 
 export interface LedgerItem {
   id: string;
@@ -91,13 +122,16 @@ export interface QuickSelectChip {
   text: string;
 }
 
+export type DelayDurationMin = 5 | 10 | 15;
+
 export interface AppSettings {
   id: 'settings';
   pinHash?: string;
   pinEnabled: boolean;
+  delayDurationMin?: DelayDurationMin;
 }
 
-export interface ExportBundle {
+export interface ExportBundleV1 {
   version: 1;
   exportedAt: number;
   urgeEvents: UrgeEvent[];
@@ -110,4 +144,9 @@ export interface ExportBundle {
   visionEntries: VisionEntry[];
   quickSelectChips: QuickSelectChip[];
   settings: AppSettings | null;
+}
+
+export interface ExportBundle extends Omit<ExportBundleV1, 'version'> {
+  version: 2;
+  dailySelfChecks: DailySelfCheck[];
 }

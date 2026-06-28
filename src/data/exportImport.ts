@@ -1,11 +1,16 @@
 import { db, getSettings } from './db';
-import type { ExportBundle } from './types';
+import type { ExportBundle, ExportBundleV1, Weapon } from './types';
+
+function normalizeWeapon(w: Weapon): Weapon {
+  return { ...w, pinned: w.pinned ?? false };
+}
 
 export async function exportAllData(): Promise<ExportBundle> {
   const [
     urgeEvents,
     victoryRecords,
     dailyContainers,
+    dailySelfChecks,
     terrainNodes,
     weapons,
     scriptureVerses,
@@ -17,6 +22,7 @@ export async function exportAllData(): Promise<ExportBundle> {
     db.urgeEvents.toArray(),
     db.victoryRecords.toArray(),
     db.dailyContainers.toArray(),
+    db.dailySelfChecks.toArray(),
     db.terrainNodes.toArray(),
     db.weapons.toArray(),
     db.scriptureVerses.toArray(),
@@ -27,13 +33,14 @@ export async function exportAllData(): Promise<ExportBundle> {
   ]);
 
   return {
-    version: 1,
+    version: 2,
     exportedAt: Date.now(),
     urgeEvents,
     victoryRecords,
     dailyContainers,
+    dailySelfChecks,
     terrainNodes,
-    weapons,
+    weapons: weapons.map(normalizeWeapon),
     scriptureVerses,
     ledgerItems,
     visionEntries,
@@ -54,10 +61,17 @@ export function downloadExport(data: ExportBundle): void {
   URL.revokeObjectURL(url);
 }
 
-export async function importAllData(bundle: ExportBundle): Promise<void> {
-  if (bundle.version !== 1) {
+export async function importAllData(
+  bundle: ExportBundle | ExportBundleV1,
+): Promise<void> {
+  if (bundle.version !== 1 && bundle.version !== 2) {
     throw new Error('Unsupported backup version');
   }
+
+  const dailySelfChecks =
+    bundle.version === 2 ? bundle.dailySelfChecks : [];
+
+  const weapons = bundle.weapons.map(normalizeWeapon);
 
   await db.transaction(
     'rw',
@@ -65,6 +79,7 @@ export async function importAllData(bundle: ExportBundle): Promise<void> {
       db.urgeEvents,
       db.victoryRecords,
       db.dailyContainers,
+      db.dailySelfChecks,
       db.terrainNodes,
       db.weapons,
       db.scriptureVerses,
@@ -78,6 +93,7 @@ export async function importAllData(bundle: ExportBundle): Promise<void> {
         db.urgeEvents.clear(),
         db.victoryRecords.clear(),
         db.dailyContainers.clear(),
+        db.dailySelfChecks.clear(),
         db.terrainNodes.clear(),
         db.weapons.clear(),
         db.scriptureVerses.clear(),
@@ -91,15 +107,23 @@ export async function importAllData(bundle: ExportBundle): Promise<void> {
         db.urgeEvents.bulkAdd(bundle.urgeEvents),
         db.victoryRecords.bulkAdd(bundle.victoryRecords),
         db.dailyContainers.bulkAdd(bundle.dailyContainers),
+        db.dailySelfChecks.bulkAdd(dailySelfChecks),
         db.terrainNodes.bulkAdd(bundle.terrainNodes),
-        db.weapons.bulkAdd(bundle.weapons),
+        db.weapons.bulkAdd(weapons),
         db.scriptureVerses.bulkAdd(bundle.scriptureVerses),
         db.ledgerItems.bulkAdd(bundle.ledgerItems),
         db.visionEntries.bulkAdd(bundle.visionEntries),
         db.quickSelectChips.bulkAdd(bundle.quickSelectChips),
         bundle.settings
-          ? db.settings.add(bundle.settings)
-          : db.settings.add({ id: 'settings', pinEnabled: false }),
+          ? db.settings.add({
+              ...bundle.settings,
+              delayDurationMin: bundle.settings.delayDurationMin ?? 10,
+            })
+          : db.settings.add({
+              id: 'settings',
+              pinEnabled: false,
+              delayDurationMin: 10,
+            }),
       ]);
     },
   );

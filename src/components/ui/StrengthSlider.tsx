@@ -1,13 +1,22 @@
 interface StrengthSliderProps {
   value: number;
   onChange: (value: number) => void;
+  label?: string;
+  lowLabel?: string;
+  highLabel?: string;
 }
 
-export function StrengthSlider({ value, onChange }: StrengthSliderProps) {
+export function StrengthSlider({
+  value,
+  onChange,
+  label = 'Urge strength',
+  lowLabel = 'Mild',
+  highLabel = 'Intense',
+}: StrengthSliderProps) {
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-baseline">
-        <span className="text-stone-600 text-sm">Urge strength</span>
+        <span className="text-stone-600 text-sm">{label}</span>
         <span className="text-3xl font-light text-stone-700 tabular-nums">
           {value}
         </span>
@@ -23,8 +32,8 @@ export function StrengthSlider({ value, onChange }: StrengthSliderProps) {
         style={{ minHeight: '44px' }}
       />
       <div className="flex justify-between text-xs text-stone-400 px-1">
-        <span>Mild</span>
-        <span>Intense</span>
+        <span>{lowLabel}</span>
+        <span>{highLabel}</span>
       </div>
     </div>
   );

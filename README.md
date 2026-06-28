@@ -34,6 +34,25 @@ src/
 └── utils/            # date helpers, PIN hashing
 ```
 
+## Phase 2 features (FIGHT + FILL)
+
+**FIGHT:**
+- **Hold the line** — Delay Protocol with countdown, weapon, protect-list, 5-min Recheck-In
+- **Cost Ledger** — what you protect (feeds Hold screen)
+- **Weapon pinning** — pinned weapons or latest victory weapon on Hold screen
+- **Strength curves** — over-time + within-episode descent from checkpoints
+
+**FILL:**
+- **Daily Self-Check** — self-care checklist + mood on home screen
+
+## Dexie migration (v1 → v2)
+
+- Adds `dailySelfChecks` table
+- Adds `weapons.pinned` index; backfills `pinned: false` on existing weapons
+- Adds `settings.delayDurationMin` (default 10)
+- `UrgeEvent.checkpoints` and `delayUsedMin` are document fields — no row migration needed
+- Export format bumped to **version 2**; v1 imports still supported
+
 ## Phase 1 features
 
 - **Foundation Stone** — telos, daily verse, container summary, urge button

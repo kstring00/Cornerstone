@@ -1,4 +1,4 @@
-import type { QuickSelectChip, ScriptureVerse } from './types';
+import type { LedgerItem, QuickSelectChip, ScriptureVerse } from './types';
 
 export const SEED_VERSES: Omit<ScriptureVerse, 'id'>[] = [
   {
@@ -80,4 +80,13 @@ export const SEED_CHIPS: Omit<QuickSelectChip, 'id'>[] = [
   { category: 'obedience', text: 'Read one verse' },
   { category: 'obedience', text: 'Leave the room' },
   { category: 'obedience', text: 'Drink water, breathe' },
+];
+
+export const SEED_LEDGER: Omit<LedgerItem, 'id'>[] = [
+  { domain: 'calling', text: 'The work God gave me to do today' },
+  { domain: 'worship', text: 'A clear mind for prayer and presence with God' },
+  { domain: 'parents', text: "My parents' trust and peace about me" },
+  { domain: 'wife', text: "My wife's peace and our trust" },
+  { domain: 'money', text: 'Financial stability we are building together' },
+  { domain: 'attention', text: 'Focus on what actually matters today' },
 ];

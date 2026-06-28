@@ -143,6 +143,38 @@ export function ImpulseCapture() {
           <p className="text-stone-500 text-sm">
             No judgment — just honest data.
           </p>
+          {strength >= 6 && (
+            <>
+              <Button
+                variant="primary"
+                size="lg"
+                className="w-full"
+                disabled={saving}
+                onClick={async () => {
+                  setSaving(true);
+                  const event: UrgeEvent = {
+                    id: crypto.randomUUID(),
+                    timestamp: Date.now(),
+                    feeling: feeling.trim(),
+                    escaping: escaping.trim(),
+                    lie: lie.trim(),
+                    obedienceNext10: obedience.trim(),
+                    strength,
+                    outcome: 'open',
+                    checkpoints: [{ t: 0, strength }],
+                  };
+                  await db.urgeEvents.add(event);
+                  setSaving(false);
+                  navigate(`/hold/${event.id}`);
+                }}
+              >
+                Hold the line
+              </Button>
+              <p className="text-stone-400 text-xs text-center">
+                Optional — an invitation, not a requirement
+              </p>
+            </>
+          )}
           <Button
             variant="gentle"
             size="lg"
